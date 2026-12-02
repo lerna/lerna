@@ -70,7 +70,7 @@
     "minimatch": "11.0.9",
     "npm-package-arg": "14.0.0",
     "npm-packlist": "11.3.2",
-    "npm-registry-fetch": "20.0.1",
+    "npm-registry-fetch": "20.0.2",
     "nx": ">=23.1.0 < 25.0.0",
     "p-map": "7.0.8",
     "p-queue": "9.3.5",
