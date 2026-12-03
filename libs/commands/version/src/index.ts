@@ -298,12 +298,12 @@ export class VersionCommand extends Command {
 
     this.projectsWithPackage = Object.values(this.projectGraph.nodes).filter((node) => !!node.package);
 
-    this.updates = collectProjectUpdates(
-      this.projectsWithPackage,
-      this.projectGraph,
-      this.execOpts,
-      this.options
-    ).filter((node) => {
+    const match = this.project.getReleaseTagPattern(this.tagPrefix!);
+
+    this.updates = collectProjectUpdates(this.projectsWithPackage, this.projectGraph, this.execOpts, {
+      ...this.options,
+      match,
+    }).filter((node) => {
       const pkg = getPackage(node);
       // --no-private completely removes private packages from consideration
       if (pkg.private && this.options.private === false) {
@@ -357,7 +357,7 @@ export class VersionCommand extends Command {
       const { forcePublish, conventionalCommits, conventionalGraduate } = this.options;
       const checkUncommittedOnly = forcePublish || (conventionalCommits && conventionalGraduate);
       const check = checkUncommittedOnly ? throwIfUncommitted : checkWorkingTree;
-      await check(this.execOpts);
+      await check({ ...this.execOpts, match });
     } else {
       this.logger.warn("version", "Skipping working tree validation, proceed at your own risk");
     }

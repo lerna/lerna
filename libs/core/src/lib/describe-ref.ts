@@ -81,8 +81,7 @@ export function describeRefSync(
   // @ts-ignore
   const result = parse(stdout, options.cwd, options.separator);
 
-  // only called by collect-updates with no matcher
-  log.silly("git-describe.sync", "%j => %j", stdout, result);
+  log.silly("git-describe.sync", "%j => %j => %j", options.match, stdout, result);
 
   return result;
 }

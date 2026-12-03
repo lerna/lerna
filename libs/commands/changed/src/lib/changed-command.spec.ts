@@ -114,6 +114,28 @@ package-4
     );
   });
 
+  it("only considers tags with the default prefix", async () => {
+    await lernaChanged(cwd)();
+
+    expect(collectUpdates).toHaveBeenLastCalledWith(
+      expect.any(Array),
+      expect.any(Object),
+      expect.objectContaining({ cwd }),
+      expect.objectContaining({ match: "v*.*.*" })
+    );
+  });
+
+  it("only considers tags with the prefix passed to --tag-version-prefix", async () => {
+    await lernaChanged(cwd)("--tag-version-prefix", "release/");
+
+    expect(collectUpdates).toHaveBeenLastCalledWith(
+      expect.any(Array),
+      expect.any(Object),
+      expect.objectContaining({ cwd }),
+      expect.objectContaining({ match: "release/*.*.*" })
+    );
+  });
+
   it("passes --conventional-graduate to update collector", async () => {
     await lernaChanged(cwd)("--conventional-graduate=*");
 

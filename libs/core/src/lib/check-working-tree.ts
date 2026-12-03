@@ -5,10 +5,10 @@ import { collectUncommitted } from "./collect-uncommitted";
 import { describeRef } from "./describe-ref";
 import { ValidationError } from "./validation-error";
 
-export function checkWorkingTree({ cwd }: { cwd?: string | URL } = {}) {
+export function checkWorkingTree({ cwd, match }: { cwd?: string | URL; match?: string } = {}) {
   let chain = Promise.resolve();
 
-  chain = chain.then(() => describeRef({ cwd }));
+  chain = chain.then(() => describeRef({ cwd, match }));
 
   // wrap each test separately to allow all applicable errors to be reported
   const tests = [

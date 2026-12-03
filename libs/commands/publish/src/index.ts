@@ -564,6 +564,8 @@ export class PublishCommand extends Command {
       }
     }
 
+    const match = this.project.getReleaseTagPattern(this.tagPrefix!);
+
     // find changed packages since last release, if any
     const updates: ProjectGraphProjectNodeWithPackage[] = this.filterPrivatePkgUpdates(
       collectProjectUpdates(this.projectsWithPackage!, this.projectGraph, this.execOpts, {
@@ -572,6 +574,7 @@ export class PublishCommand extends Command {
         ignoreChanges,
         forcePublish,
         includeMergedTags,
+        match,
       })
     );
 
@@ -607,7 +610,7 @@ export class PublishCommand extends Command {
       // all packages are described against the last tag
       updatesVersions = await describeRef(
         {
-          match: `${this.tagPrefix}*.*.*`,
+          match,
           cwd,
         },
         includeMergedTags

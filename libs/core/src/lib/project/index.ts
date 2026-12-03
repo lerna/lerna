@@ -202,6 +202,13 @@ export class Project {
     return this.version === "independent";
   }
 
+  /**
+   * Glob for the release tags, or `undefined` in independent mode, where tags do not use the prefix.
+   */
+  getReleaseTagPattern(tagVersionPrefix: string): string | undefined {
+    return this.isIndependent() ? undefined : `${tagVersionPrefix}*.*.*`;
+  }
+
   serializeConfig(): string {
     // TODO: might be package.json prop
     writeJsonFile(this.rootConfigLocation, this.config, { spaces: 2 });

@@ -18,6 +18,14 @@ describe("check-working-tree", () => {
     expect(describeRef).toHaveBeenLastCalledWith({ cwd: "foo" });
   });
 
+  it("only considers tags that match the provided pattern", async () => {
+    describeRef.mockResolvedValueOnce({ refCount: "1" } as any);
+
+    await checkWorkingTree({ cwd: "foo", match: "v*.*.*" });
+
+    expect(describeRef).toHaveBeenLastCalledWith({ cwd: "foo", match: "v*.*.*" });
+  });
+
   it("rejects when current commit has already been released", async () => {
     describeRef.mockResolvedValueOnce({ refCount: "0" } as any);
 

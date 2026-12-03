@@ -40,6 +40,12 @@ const command: CommandModule = {
         describe: "Include tags from merged branches when detecting changed packages.",
         type: "boolean",
       },
+      "tag-version-prefix": {
+        describe: "Customize the tag prefix. To remove entirely, pass an empty string.",
+        type: "string",
+        requiresArg: true,
+        defaultDescription: "v",
+      },
     };
 
     // TODO: refactor based on TS feedback

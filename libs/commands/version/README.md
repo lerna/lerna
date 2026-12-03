@@ -645,6 +645,8 @@ lerna version --tag-version-prefix=''
 lerna publish from-git --tag-version-prefix=''
 ```
 
+In fixed mode, only annotated tags that match `<prefix>*.*.*` count as releases when looking for changed packages. If there is no such tag, all packages are treated as changed. Pass the same prefix to `lerna changed`, or set it in `lerna.json` under `command.version`.
+
 ### `--yes`
 
 ```sh

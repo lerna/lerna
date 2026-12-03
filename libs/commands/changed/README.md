@@ -38,3 +38,4 @@ Unlike `lerna ls`, however, `lerna changed` **does not** support [filter options
 - [`--force-publish`](https://github.com/lerna/lerna/tree/main/libs/commands/version#--force-publish).
 - [`--ignore-changes`](https://github.com/lerna/lerna/tree/main/libs/commands/version#--ignore-changes).
 - [`--include-merged-tags`](https://github.com/lerna/lerna/tree/main/libs/commands/version#--include-merged-tags).
+- [`--tag-version-prefix`](https://github.com/lerna/lerna/tree/main/libs/commands/version#--tag-version-prefix).

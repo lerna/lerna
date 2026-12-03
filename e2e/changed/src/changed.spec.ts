@@ -107,7 +107,7 @@ describe("lerna-changed", () => {
 
       await fixture.createInitialGitCommit();
 
-      await fixture.exec("git tag 0.0.0 -m 0.0.0");
+      await fixture.exec("git tag v0.0.0 -m v0.0.0");
       await fixture.addDependencyToPackage({
         packagePath: "packages/package-c",
         dependencyName: "package-d",
@@ -123,7 +123,7 @@ describe("lerna-changed", () => {
 
       expect(output.combinedOutput).toMatchInlineSnapshot(`
         lerna notice cli v999.9.9-e2e.0
-        lerna info Looking for changed packages since 0.0.0
+        lerna info Looking for changed packages since v0.0.0
         package-a
         package-c
         lerna success found 2 packages ready to publish
@@ -137,7 +137,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           [
             {
               "name": "package-a",
@@ -164,7 +164,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           {"name":"package-a","version":"0.0.0","private":false,"location":"/tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/modules/package-a"}
           {"name":"package-c","version":"0.0.0-alpha.1","private":false,"location":"/tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/packages/package-c"}
           lerna success found 2 packages ready to publish
@@ -179,7 +179,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           package-a
           package-b (PRIVATE)
           package-c
@@ -195,7 +195,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           package-a
           package-b (PRIVATE)
           package-c
@@ -211,7 +211,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           package-a         v0.0.0 modules/package-a
           package-c v0.0.0-alpha.1 packages/package-c
           lerna success found 2 packages ready to publish
@@ -226,7 +226,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           package-a         v0.0.0 modules/package-a
           package-c v0.0.0-alpha.1 packages/package-c
           lerna success found 2 packages ready to publish
@@ -241,7 +241,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/modules/package-a
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/packages/package-c
           lerna success found 2 packages ready to publish
@@ -256,7 +256,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/modules/package-a
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/packages/package-c
           lerna success found 2 packages ready to publish
@@ -271,7 +271,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/modules/package-a:package-a:0.0.0
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/packages/package-b:package-b:0.0.0:PRIVATE
           /tmp/lerna-e2e/lerna-changed-with-a-change-to-package-c-since-last-release/lerna-workspace/packages/package-c:package-c:0.0.0-alpha.1
@@ -287,7 +287,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           package-c
           package-a
           lerna success found 2 packages ready to publish
@@ -302,7 +302,7 @@ describe("lerna-changed", () => {
 
         expect(output.combinedOutput).toMatchInlineSnapshot(`
           lerna notice cli v999.9.9-e2e.0
-          lerna info Looking for changed packages since 0.0.0
+          lerna info Looking for changed packages since v0.0.0
           {
             "package-a": [
               "package-c",
@@ -360,7 +360,7 @@ describe("lerna-changed", () => {
 
       await fixture.createInitialGitCommit();
 
-      await fixture.exec("git tag 1.0.0 -m 1.0.0");
+      await fixture.exec("git tag v1.0.0 -m v1.0.0");
 
       await fixture.exec("git checkout -b changed-package-c");
       await fixture.addDependencyToPackage({
@@ -370,7 +370,7 @@ describe("lerna-changed", () => {
       });
       await fixture.exec("git add .");
       await fixture.exec('git commit -m "modify package-c"');
-      await fixture.exec("git tag 2.0.0 -m 2.0.0");
+      await fixture.exec("git tag v2.0.0 -m v2.0.0");
 
       await fixture.exec("git checkout test-main");
       await fixture.addDependencyToPackage({
@@ -390,7 +390,7 @@ describe("lerna-changed", () => {
 
       expect(output.combinedOutput).toMatchInlineSnapshot(`
         lerna notice cli v999.9.9-e2e.0
-        lerna info Looking for changed packages since 2.0.0
+        lerna info Looking for changed packages since v2.0.0
         package-e
         lerna success found 1 package ready to publish
 

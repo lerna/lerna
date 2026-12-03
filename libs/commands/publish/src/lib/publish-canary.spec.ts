@@ -151,6 +151,38 @@ Object {
 `);
   });
 
+  test("publish --canary ignores an unrelated tag on the current commit", async () => {
+    const cwd = await initTaggedFixture("normal");
+
+    await setupChanges(cwd, ["packages/package-1/all-your-base.js", "belong to us"]);
+    await gitTag(cwd, "h1.0.0");
+    await lernaPublish(cwd)("--canary");
+
+    expect(writePackage.updatedVersions()).toMatchInlineSnapshot(`
+Object {
+  "package-1": 1.0.1-alpha.0.sha-SHA,
+  "package-2": 1.0.1-alpha.0.sha-SHA,
+  "package-3": 1.0.1-alpha.0.sha-SHA,
+}
+`);
+  });
+
+  test("publish --canary --tag-version-prefix ignores an unrelated tag on the current commit", async () => {
+    const cwd = await initTaggedFixture("normal", "abc");
+
+    await setupChanges(cwd, ["packages/package-1/all-your-base.js", "belong to us"]);
+    await gitTag(cwd, "v9.9.9");
+    await lernaPublish(cwd)("--canary", "--tag-version-prefix", "abc");
+
+    expect(writePackage.updatedVersions()).toMatchInlineSnapshot(`
+Object {
+  "package-1": 1.0.1-alpha.0.sha-SHA,
+  "package-2": 1.0.1-alpha.0.sha-SHA,
+  "package-3": 1.0.1-alpha.0.sha-SHA,
+}
+`);
+  });
+
   test("publish --canary <semver>", async () => {
     const cwd = await initTaggedFixture("normal");
 

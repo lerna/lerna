@@ -16,6 +16,7 @@ interface ChangedCommandOptions extends CommandConfigOptions {
   conventionalGraduate?: boolean | string;
   forceConventionalGraduate?: boolean;
   forcePublish?: boolean | string;
+  tagVersionPrefix?: string;
 }
 
 export class ChangedCommand extends Command<ChangedCommandOptions> {
@@ -36,13 +37,12 @@ export class ChangedCommand extends Command<ChangedCommandOptions> {
       }
     }
 
+    const { tagVersionPrefix = "v" } = this.options;
     const projectsWithPackage = Object.values(this.projectGraph.nodes).filter((node) => !!node.package);
-    const updates = collectProjectUpdates(
-      projectsWithPackage,
-      this.projectGraph,
-      this.execOpts,
-      this.options
-    );
+    const updates = collectProjectUpdates(projectsWithPackage, this.projectGraph, this.execOpts, {
+      ...this.options,
+      match: this.project.getReleaseTagPattern(tagVersionPrefix),
+    });
 
     this.result = listableFormatProjects(updates, this.projectGraph, this.options);
 

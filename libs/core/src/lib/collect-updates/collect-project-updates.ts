@@ -22,6 +22,8 @@ export interface ProjectUpdateCollectorOptions {
   includeMergedTags?: boolean;
   // Which packages, if any, to always include. Force all packages to be versioned with `true`, or pass a list of globs that match package names
   forcePublish?: boolean | string | string[];
+  // Glob passed to the `--match` flag of `git describe`, defaults to any annotated tag
+  match?: string;
   // Ref to use when querying git, defaults to most recent annotated tag
   since?: string;
   conventionalCommits?: boolean;
@@ -47,6 +49,7 @@ export function collectProjectUpdates(
     forceConventionalGraduate,
     conventionalGraduate,
     excludeDependents,
+    match,
     tagVersionSeparator,
   } = commandOptions;
 
@@ -62,7 +65,7 @@ export function collectProjectUpdates(
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     const { sha, refCount, lastTagName } = describeRefSync(
-      { ...execOpts, separator: tagVersionSeparator },
+      { ...execOpts, match, separator: tagVersionSeparator },
       commandOptions.includeMergedTags
     );
 

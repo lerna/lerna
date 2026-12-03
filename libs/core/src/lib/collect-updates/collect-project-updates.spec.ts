@@ -158,6 +158,16 @@ describe("collectProjectUpdates", () => {
     expect(updates).toEqual([]);
   });
 
+  it("only considers tags that match the provided pattern", () => {
+    const graph = buildGraph();
+    const nodes = Object.values(graph.nodes);
+    const execOpts = { cwd: "/test" };
+
+    collectProjectUpdates(nodes, graph, execOpts, { match: "v*.*.*" });
+
+    expect(describeRefSync).toHaveBeenLastCalledWith({ ...execOpts, match: "v*.*.*" }, undefined);
+  });
+
   it("returns all nodes when no tag is found", () => {
     (hasTags as Mock).mockReturnValueOnce(false);
 
