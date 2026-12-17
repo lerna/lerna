@@ -32,6 +32,17 @@ export function factory(argv: Arguments<RunCommandConfigOptions>) {
   return new RunCommand(argv);
 }
 
+export const runOutputStyles = [
+  "dynamic",
+  "dynamic-legacy",
+  "tui",
+  "static",
+  "static-failures-only",
+  "summary",
+  "stream",
+  "stream-without-prefixes",
+] as const;
+
 export interface RunCommandConfigOptions extends CommandConfigOptions, FilterOptions {
   script: string | string[];
   profile?: boolean;
@@ -42,6 +53,7 @@ export interface RunCommandConfigOptions extends CommandConfigOptions, FilterOpt
   parallel?: boolean;
   rejectCycles?: boolean;
   skipNxCache?: boolean;
+  outputStyle?: (typeof runOutputStyles)[number];
   "--"?: string[];
 }
 
@@ -61,7 +73,7 @@ export class RunCommand extends Command<RunCommandConfigOptions> {
   }
 
   override async initialize() {
-    const { script, npmClient = "npm", bail, prefix } = this.options;
+    const { script, npmClient = "npm", bail, prefix, outputStyle } = this.options;
 
     this.script = script;
     this.args = this.options["--"] || [];
@@ -69,6 +81,15 @@ export class RunCommand extends Command<RunCommandConfigOptions> {
 
     if (!this.script) {
       throw new ValidationError("ENOSCRIPT", "You must specify a lifecycle script to run");
+    }
+
+    if (outputStyle !== undefined) {
+      if (this.options.useNx === false) {
+        throw new ValidationError("run", "--output-style requires the Nx task runner.");
+      }
+      if (!runOutputStyles.includes(outputStyle)) {
+        throw new ValidationError("run", `Invalid --output-style: ${outputStyle}`);
+      }
     }
 
     // Check this.argv (not this.options) so that we only error in this case when --npm-client is set via the CLI (not via lerna.json which is a legitimate use case for other things)
@@ -334,15 +355,13 @@ export class RunCommand extends Command<RunCommandConfigOptions> {
           }
         : {};
 
-    if (this.options.prefix === false && !this.options.stream) {
+    if (this.options.prefix === false && !this.options.stream && !this.options.outputStyle) {
       this.logger.warn(this.name, `"no-prefix" is ignored when not using streaming output.`);
     }
 
-    const outputStyle = this.options.stream
-      ? this.prefix
-        ? "stream"
-        : "stream-without-prefixes"
-      : "dynamic";
+    const outputStyle =
+      this.options.outputStyle ??
+      (this.options.stream ? (this.prefix ? "stream" : "stream-without-prefixes") : "dynamic");
 
     const options = {
       outputStyle,

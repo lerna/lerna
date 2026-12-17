@@ -93,6 +93,12 @@ describe("RunCommand", () => {
       expect(ranInPackagesStreaming(testDir)).toMatchSnapshot();
     });
 
+    it("requires the Nx task runner for --output-style", async () => {
+      await expect(lernaRun(testDir)("my-script", "--output-style=summary")).rejects.toThrow(
+        "--output-style requires the Nx task runner."
+      );
+    });
+
     it("omits package prefix with --stream --no-prefix", async () => {
       await lernaRun(testDir)("my-script", "--stream", "--no-prefix");
 
