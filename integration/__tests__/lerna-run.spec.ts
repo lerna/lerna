@@ -1,4 +1,6 @@
 import { cliRunner, initFixtureFactory } from "@lerna/test-helpers";
+import fs from "fs-extra";
+import path from "node:path";
 
 const initFixture = initFixtureFactory(__dirname);
 const env = {
@@ -11,6 +13,18 @@ const env = {
  * because Windows makes the snapshots impossible to stabilize.
  */
 describe("lerna run", () => {
+  test("passes summary output style to the Nx task runner", async () => {
+    const cwd = await initFixture("lerna-run");
+    const configPath = path.join(cwd, "lerna.json");
+    const config = await fs.readJson(configPath);
+    await fs.writeJson(configPath, { ...config, useNx: true });
+
+    const { stdout } = await cliRunner(cwd, env)("run", "test", "--output-style=summary");
+
+    expect(stdout).toMatch(/ran target test for 4 projects/i);
+    expect(stdout).not.toContain("echo package-");
+  });
+
   test("fail", async () => {
     const cwd = await initFixture("lerna-run");
     const args = ["run", "fail", "--", "--silent"];

@@ -1,6 +1,6 @@
 import { filterOptions } from "@lerna/core";
 import type { CommandModule } from "yargs";
-import { RunCommandConfigOptions, factory } from ".";
+import { RunCommandConfigOptions, factory, runOutputStyles } from ".";
 
 /**
  * @see https://github.com/yargs/yargs/blob/main/docs/advanced.md#providing-a-command-module
@@ -40,6 +40,13 @@ const command: CommandModule<object, RunCommandConfigOptions> = {
           group: "Command Options:",
           describe: "Stream output with lines prefixed by package.",
           type: "boolean",
+        },
+        "output-style": {
+          group: "Command Options:",
+          describe: "Choose how the Nx task runner displays task output.",
+          choices: runOutputStyles,
+          type: "string",
+          requiresArg: true,
         },
         parallel: {
           group: "Command Options:",

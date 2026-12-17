@@ -64,6 +64,21 @@ package name. This allows output from different packages to be interleaved.
 $ lerna run watch --stream
 ```
 
+### `--output-style <style>`
+
+Choose how the Nx task runner displays output. Use `static-failures-only` to
+keep full output from failing tasks while collapsing successful tasks to one
+line each. Use `summary` to show task counts and a log file path for each
+failure without printing the task logs inline.
+
+```sh
+$ lerna run test --output-style=static-failures-only
+```
+
+This option takes precedence over `--stream` and `--no-prefix`. Use
+`--output-style=stream-without-prefixes` to stream without prefixing package
+names.
+
 ### `--parallel`
 
 Similar to `--stream`, but completely disregards concurrency and topological sorting, running a given command or script
