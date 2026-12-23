@@ -1,5 +1,8 @@
 import { cloneFixtureFactory } from "@lerna/test-helpers";
 import { execa } from "execa";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { gitPush } from "./git-push";
 
 const cloneFixture = cloneFixtureFactory(__dirname);
@@ -39,6 +42,24 @@ test("gitPush", async () => {
   expect(list).toMatch("v1.2.3");
   expect(list).toMatch("foo@2.3.1");
   expect(list).toMatch("bar@3.2.1");
+});
+
+test("rejected atomic push does not push tags", async () => {
+  const { cwd, repository } = await cloneFixture("root-manifest-only");
+  const otherClone = mkdtempSync(join(tmpdir(), "lerna-test-"));
+
+  // the remote branch moves after our clone, as when someone else pushes mid-release
+  await execa("git", ["clone", "--branch", "main", repository, otherClone]);
+  await execa("git", ["commit", "--allow-empty", "-m", "other"], { cwd: otherClone });
+  await execa("git", ["push", "origin", "main"], { cwd: otherClone });
+
+  await execa("git", ["commit", "--allow-empty", "-m", "change"], { cwd });
+  await execa("git", ["tag", "v1.2.3", "-m", "v1.2.3"], { cwd });
+
+  await expect(gitPush("origin", "main", { cwd })).rejects.toThrow(/rejected/);
+
+  expect(childProcess.exec).toHaveBeenCalledTimes(1);
+  await expect(listRemoteTags(cwd)).resolves.not.toMatch("v1.2.3");
 });
 
 test("remote that does not support --atomic", async () => {
