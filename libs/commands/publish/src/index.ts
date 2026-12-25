@@ -63,6 +63,7 @@ interface PublishCommandConfigOptions extends CommandConfigOptions {
   exact?: boolean;
   gitHead?: string;
   gitReset?: boolean;
+  skipCheckWorkingTree?: boolean;
   tagVersionPrefix?: string;
   verifyAccess?: boolean;
   lernaVersion?: string;
@@ -139,12 +140,24 @@ export class PublishCommand extends Command {
       exact,
       gitHead,
       gitReset,
+      skipCheckWorkingTree,
       tagVersionPrefix = "v",
       verifyAccess,
     } = this.options;
 
     if (this.requiresGit && gitHead) {
       throw new ValidationError("EGITHEAD", "--git-head is only allowed with 'from-package' positional");
+    }
+
+    // every other mode runs `lerna version`, which would create a release commit on top of the uncommitted changes
+    const createsReleaseCommit =
+      !this.options.canary && this.options.bump !== "from-git" && this.options.bump !== "from-package";
+
+    if (skipCheckWorkingTree && createsReleaseCommit) {
+      throw new ValidationError(
+        "ESKIPCHECK",
+        "--skip-check-working-tree is only allowed with 'from-git' or 'from-package' positional, or with --canary"
+      );
     }
 
     // https://docs.npmjs.com/misc/config#save-prefix
@@ -377,26 +390,37 @@ export class PublishCommand extends Command {
     this.enableProgressBar();
     this.logger.info("publish", "Publishing packages to npm...");
 
-    await this.prepareRegistryActions();
-    await this.prepareLicenseActions();
-    this.preparePrivatePackages();
+    // git can't bring back uncommitted changes, so keep a copy of the manifests to reset them from
+    const originalManifests =
+      this.gitReset && this.options.skipCheckWorkingTree ? this.readManifests() : undefined;
 
-    if (this.options.canary) {
-      await this.updateCanaryVersions();
+    try {
+      await this.prepareRegistryActions();
+      await this.prepareLicenseActions();
+      this.preparePrivatePackages();
+
+      if (this.options.canary) {
+        await this.updateCanaryVersions();
+      }
+
+      await this.resolveLocalDependencyLinks();
+      await this.resolveWorkspaceDependencyLinks();
+      this.annotateGitHead();
+      await this.serializeChanges();
+      await this.packUpdated();
+      await this.publishPacked();
+
+      // restore private: true to published private packages
+      this.restorePrivatePackages();
+      await this.serializeChanges();
+    } finally {
+      // also when publishing fails, otherwise the next attempt would take the modified manifests as the originals
+      if (originalManifests) {
+        this.restoreManifests(originalManifests);
+      }
     }
 
-    await this.resolveLocalDependencyLinks();
-    await this.resolveWorkspaceDependencyLinks();
-    this.annotateGitHead();
-    await this.serializeChanges();
-    await this.packUpdated();
-    await this.publishPacked();
-
-    // restore private: true to published private packages
-    this.restorePrivatePackages();
-    await this.serializeChanges();
-
-    if (this.gitReset) {
+    if (this.gitReset && !originalManifests) {
       await this.resetChanges();
     }
 
@@ -445,8 +469,13 @@ export class PublishCommand extends Command {
     }
   }
 
-  private verifyWorkingTreeClean() {
-    return describeRef(this.execOpts).then(throwIfUncommitted);
+  private async verifyWorkingTreeClean() {
+    if (this.options.skipCheckWorkingTree) {
+      this.logger.warn("publish", "Skipping working tree validation, proceed at your own risk");
+      return;
+    }
+
+    await describeRef(this.execOpts).then(throwIfUncommitted);
   }
 
   private async detectFromGit() {
@@ -832,15 +861,29 @@ export class PublishCommand extends Command {
     const gitOpts = {
       granularPathspec: this.options.granularPathspec !== false,
     };
-    const dirtyManifests = [this.project.manifest]
-      .concat(this.packagesToPublish!)
-      .map((pkg) => path.relative(_workspaceRoot, pkg.manifestLocation));
+    const dirtyManifests = this.getManifestLocations().map((location) =>
+      path.relative(_workspaceRoot, location)
+    );
 
     try {
       await gitCheckout(dirtyManifests, gitOpts, this.execOpts);
     } catch (err: any) {
       this.logger.silly("EGITCHECKOUT", err.message);
       this.logger.notice("FYI", "Unable to reset working tree changes, this probably isn't a git repo.");
+    }
+  }
+
+  private getManifestLocations() {
+    return [this.project.manifest].concat(this.packagesToPublish!).map((pkg) => pkg.manifestLocation);
+  }
+
+  private readManifests() {
+    return new Map(this.getManifestLocations().map((location) => [location, fs.readFileSync(location)]));
+  }
+
+  private restoreManifests(manifests: Map<string, Buffer>) {
+    for (const [location, content] of manifests) {
+      fs.writeFileSync(location, content);
     }
   }
 

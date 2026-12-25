@@ -68,6 +68,7 @@ This is useful when a previous `lerna publish` failed to publish all packages to
 - [`--preid`](#--preid)
 - [`--pre-dist-tag <tag>`](#--pre-dist-tag-tag)
 - [`--registry <url>`](#--registry-url)
+- [`--skip-check-working-tree`](#--skip-check-working-tree)
 - [`--tag-version-prefix`](#--tag-version-prefix)
 - [`--temp-tag`](#--temp-tag)
 - [`--throttle`](#--throttle)
@@ -269,6 +270,27 @@ When run with this flag, forwarded npm commands will use the specified registry 
 This is useful if you do not want to explicitly set up your registry
 configuration in all of your package.json files individually when e.g. using
 private registries.
+
+### `--skip-check-working-tree`
+
+By default, `lerna publish` stops when the working tree has uncommitted changes. Pass this flag to publish anyway, for example when a CI job has to write an auth token to a tracked `.npmrc` or `.yarnrc.yml`:
+
+```sh
+lerna publish from-git --skip-check-working-tree
+```
+
+It also makes it possible to publish a temporary version to a private registry without creating a commit:
+
+```sh
+lerna version prerelease --no-git-tag-version --no-push --yes
+lerna publish from-package --skip-check-working-tree --registry http://localhost:4873 --yes
+```
+
+Please note:
+
+- The uncommitted changes are part of what gets published, but the `gitHead` in the registry metadata still refers to the last commit.
+- The `package.json` files that are modified during publishing are set back to what they were before, including any uncommitted changes, instead of using `git checkout`. This also happens when publishing fails. [`--no-git-reset`](#--no-git-reset) turns it off, and [`--no-granular-pathspec`](#--no-granular-pathspec) has no effect.
+- This flag is only allowed with [`from-git`](#bump-from-git), [`from-package`](#bump-from-package) or [`--canary`](#--canary). All other forms of `lerna publish` create a release commit, which needs a clean working tree.
 
 ### `--tag-version-prefix`
 

@@ -790,6 +790,9 @@
             "gitReset": {
               "$ref": "#/$defs/commandOptions/publish/gitReset"
             },
+            "skipCheckWorkingTree": {
+              "$ref": "#/$defs/commandOptions/publish/skipCheckWorkingTree"
+            },
             "tempTag": {
               "$ref": "#/$defs/commandOptions/publish/tempTag"
             },
@@ -1270,6 +1273,9 @@
     "gitReset": {
       "$ref": "#/$defs/commandOptions/publish/gitReset"
     },
+    "skipCheckWorkingTree": {
+      "$ref": "#/$defs/commandOptions/publish/skipCheckWorkingTree"
+    },
     "tempTag": {
       "$ref": "#/$defs/commandOptions/publish/tempTag"
     },
@@ -1593,6 +1599,10 @@
         "gitReset": {
           "type": "boolean",
           "description": "During `lerna publish`, when true, reset changes to working tree after publishing is complete."
+        },
+        "skipCheckWorkingTree": {
+          "type": "boolean",
+          "description": "During `lerna publish` with `from-git`, `from-package` or `--canary`, when true, publish even if there are uncommitted changes."
         },
         "tempTag": {
           "type": "boolean",
