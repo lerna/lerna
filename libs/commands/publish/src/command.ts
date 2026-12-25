@@ -106,6 +106,11 @@ const command: CommandModule = {
         hidden: true,
         type: "boolean",
       },
+      "skip-check-working-tree": {
+        describe:
+          "Publish even if there are uncommitted changes, only allowed with 'from-git', 'from-package' or --canary.",
+        type: "boolean",
+      },
       "temp-tag": {
         describe: "Create a temporary tag while publishing.",
         type: "boolean",

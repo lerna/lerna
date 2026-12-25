@@ -115,6 +115,21 @@ describe("PublishCommand", () => {
         })
       );
     });
+
+    it.each([[[]], [["minor"]]])(
+      "errors when --skip-check-working-tree is passed and a release commit would be created %j",
+      async (args: string[]) => {
+        const command = lernaPublish(cwd)(...args, "--skip-check-working-tree");
+
+        await expect(command).rejects.toThrow(
+          expect.objectContaining({
+            name: "ValidationError",
+            message:
+              "--skip-check-working-tree is only allowed with 'from-git' or 'from-package' positional, or with --canary",
+          })
+        );
+      }
+    );
   });
 
   describe("with implied versioning", () => {

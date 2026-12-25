@@ -421,6 +421,23 @@ Object {
     // notably different than the actual message, but good enough here
   });
 
+  test("publish --canary --skip-check-working-tree keeps uncommitted changes", async () => {
+    const cwd = await initTaggedFixture("normal");
+    await setupChanges(cwd, ["packages/package-1/all-your-base.js", "belong to us"]);
+    const manifest = path.join(cwd, "packages/package-1/package.json");
+    const content = JSON.stringify({ ...(await fs.readJSON(manifest)), description: "changed" }, null, 4);
+    await fs.writeFile(manifest, content);
+
+    await lernaPublish(cwd)("--canary", "minor", "--skip-check-working-tree");
+
+    expect(throwIfUncommitted).not.toHaveBeenCalled();
+    expect(writePackage.updatedManifest("package-1")).toMatchObject({
+      description: "changed",
+      version: expect.stringMatching(/^1\.1\.0-alpha\.0/),
+    });
+    expect(await fs.readFile(manifest, "utf8")).toBe(content);
+  });
+
   test("publish --canary --git-head <sha> throws an error", async () => {
     const cwd = await initFixture("normal");
     const command = lernaPublish(cwd)("--canary", "--git-head", "deadbeef");

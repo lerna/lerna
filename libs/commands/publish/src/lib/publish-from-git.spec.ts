@@ -163,6 +163,16 @@ describe("publish from-git", () => {
     // notably different than the actual message, but good enough here
   });
 
+  it("does not check for uncommitted changes with --skip-check-working-tree", async () => {
+    const cwd = await initFixture("normal");
+
+    await gitTag(cwd, "v1.0.0");
+    await lernaPublish(cwd)("from-git", "--skip-check-working-tree");
+
+    expect(throwIfUncommitted).not.toHaveBeenCalled();
+    expect(npmPublish).toHaveBeenCalled();
+  });
+
   it("throws an error when --git-head is passed", async () => {
     const cwd = await initFixture("normal");
     const command = lernaPublish(cwd)("from-git", "--git-head", "deadbeef");

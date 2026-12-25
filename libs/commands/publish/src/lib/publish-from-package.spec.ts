@@ -157,6 +157,92 @@ describe("publish from-package", () => {
     // notably different than the actual message, but good enough here
   });
 
+  describe("--skip-check-working-tree", () => {
+    const setup = async () => {
+      getProjectsWithUnpublishedPackages.mockImplementationOnce((nodes) =>
+        Promise.resolve([nodes.find((node) => node.name === "package-1")])
+      );
+
+      const cwd = await initFixture("normal");
+      const rootManifest = path.join(cwd, "package.json");
+      const leafManifest = path.join(cwd, "packages/package-1/package.json");
+
+      // the indentation differs from what lerna writes, to notice any change to the files
+      const rootContent = JSON.stringify(
+        { ...(await fs.readJSON(rootManifest)), description: "root" },
+        null,
+        4
+      );
+      const leafContent = JSON.stringify({ ...(await fs.readJSON(leafManifest)), version: "9.9.9" }, null, 4);
+      await fs.writeFile(rootManifest, rootContent);
+      await fs.writeFile(leafManifest, leafContent);
+
+      return { cwd, rootManifest, rootContent, leafManifest, leafContent };
+    };
+
+    it("publishes uncommitted changes", async () => {
+      const { cwd } = await setup();
+
+      await lernaPublish(cwd)("from-package", "--skip-check-working-tree");
+
+      expect(throwIfUncommitted).not.toHaveBeenCalled();
+      expect(npmPublish).toHaveBeenCalledTimes(1);
+      expect(writePackage.updatedManifest("package-1")).toMatchObject({
+        version: "9.9.9",
+        gitHead: expect.any(String),
+      });
+
+      const logMessages = loggingOutput("warn");
+      expect(logMessages).toContain("Skipping working tree validation, proceed at your own risk");
+    });
+
+    it.each([[[]], [["--no-granular-pathspec"]]])(
+      "keeps uncommitted changes when resetting the working tree %j",
+      async (args: string[]) => {
+        const { cwd, rootManifest, rootContent, leafManifest, leafContent } = await setup();
+        const lernaJson = path.join(cwd, "lerna.json");
+        const lernaJsonContent = `${await fs.readFile(lernaJson, "utf8")}\n\n`;
+        await fs.writeFile(lernaJson, lernaJsonContent);
+
+        await lernaPublish(cwd)("from-package", "--skip-check-working-tree", ...args);
+
+        expect(npmPublish).toHaveBeenCalled();
+        expect(await fs.readFile(rootManifest, "utf8")).toBe(rootContent);
+        expect(await fs.readFile(leafManifest, "utf8")).toBe(leafContent);
+        expect(await fs.readFile(lernaJson, "utf8")).toBe(lernaJsonContent);
+      }
+    );
+
+    it("keeps uncommitted changes when publishing fails", async () => {
+      const { cwd, rootManifest, rootContent, leafManifest, leafContent } = await setup();
+      let publishedContent: string | undefined;
+
+      npmPublish.mockImplementationOnce(async () => {
+        publishedContent = await fs.readFile(leafManifest, "utf8");
+        throw new Error("some-error");
+      });
+
+      await expect(lernaPublish(cwd)("from-package", "--skip-check-working-tree")).rejects.toThrow(
+        "some-error"
+      );
+
+      expect(publishedContent).toContain("gitHead");
+      expect(await fs.readFile(rootManifest, "utf8")).toBe(rootContent);
+      expect(await fs.readFile(leafManifest, "utf8")).toBe(leafContent);
+    });
+
+    it("does not reset the published manifests with --no-git-reset", async () => {
+      const { cwd, leafManifest } = await setup();
+
+      await lernaPublish(cwd)("from-package", "--skip-check-working-tree", "--no-git-reset");
+
+      expect(await fs.readJSON(leafManifest)).toMatchObject({
+        version: "9.9.9",
+        gitHead: expect.any(String),
+      });
+    });
+  });
+
   it("does not require a git repo", async () => {
     getProjectsWithUnpublishedPackages.mockImplementationOnce((nodes) =>
       Promise.resolve([nodes.find((node) => node.name === "package-1")])
