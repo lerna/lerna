@@ -1,4 +1,5 @@
 import { ExecOptions } from "child_process";
+import semver from "semver";
 import { describeRefSync } from "../describe-ref";
 import { getPackagesForOption } from "../get-packages-for-option";
 import log from "../npmlog";
@@ -112,7 +113,7 @@ export function collectProjectUpdates(
 
   const hasDiff = makeDiffPredicate(committish, execOpts, commandOptions.ignoreChanges);
   const needsBump =
-    !commandOptions.bump || commandOptions.bump.startsWith("pre")
+    !commandOptions.bump || commandOptions.bump.startsWith("pre") || semver.prerelease(commandOptions.bump)
       ? () => false
       : /* skip packages that have not been previously prereleased */
         (node: ProjectGraphProjectNodeWithPackage) => !!prereleaseIdFromVersion(getPackage(node).version);

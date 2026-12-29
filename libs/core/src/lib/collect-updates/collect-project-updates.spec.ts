@@ -247,6 +247,25 @@ describe("collectProjectUpdates", () => {
     ]);
   });
 
+  it.each([
+    ["1.0.0-alpha.1", ["package-standalone"]],
+    ["1.0.0", ["package-dag-3", "package-standalone"]],
+  ])("includes unchanged prereleased nodes only for a stable explicit bump (%s)", (bump, expected) => {
+    changedPackages.add("package-standalone");
+
+    const graph = buildGraph();
+    setPrereleaseVersions(graph, ["package-dag-3"]);
+    const nodes = Object.values(graph.nodes);
+    const execOpts = { cwd: "/test" };
+
+    const updates = collectProjectUpdates(nodes, graph, execOpts, {
+      bump,
+      excludeDependents: true,
+    });
+
+    expect(updates.map((node) => node.name)).toEqual(expected);
+  });
+
   it("returns all prereleased nodes with --conventional-graduate", () => {
     const graph = buildGraph();
     setPrereleaseVersions(graph);
