@@ -485,6 +485,58 @@ describe("conventional-commits", () => {
       expect(rootChangelogContent).toMatchSnapshot("root");
     });
 
+    it("includes the full prerelease range when graduating to stable", async () => {
+      const cwd = await initFixture("fixed");
+      const [pkg1] = await getPackages(cwd);
+      await gitTag(cwd, "v1.0.0");
+
+      await pkg1.set("changed", 1).serialize();
+      await gitAdd(cwd, pkg1.manifestLocation);
+      await gitCommit(cwd, "feat: alpha feature");
+      await pkg1.set("version", "1.1.0-alpha.0").serialize();
+      await gitAdd(cwd, pkg1.manifestLocation);
+      await gitCommit(cwd, "chore(release): 1.1.0-alpha.0");
+      await gitTag(cwd, "v1.1.0-alpha.0");
+
+      await pkg1.set("changed", 2).serialize();
+      await gitAdd(cwd, pkg1.manifestLocation);
+      await gitCommit(cwd, "fix: beta fix");
+      await pkg1.set("version", "1.1.0-beta.0").serialize();
+      await gitAdd(cwd, pkg1.manifestLocation);
+      await gitCommit(cwd, "chore(release): 1.1.0-beta.0");
+      await gitTag(cwd, "v1.1.0-beta.0");
+
+      await pkg1.set("version", "1.1.0").serialize();
+      const firstStable = await updateChangelog(pkg1, "fixed", {});
+      expect(firstStable.newEntry.trimRight()).toMatchInlineSnapshot(`
+        # [1.1.0](/compare/v1.0.0...v1.1.0) (YYYY-MM-DD)
+
+        ### Bug Fixes
+
+        * beta fix ([SHA](COMMIT_URL))
+
+        ### Features
+
+        * alpha feature ([SHA](COMMIT_URL))
+      `);
+      await gitAdd(cwd, pkg1.location);
+      await gitCommit(cwd, "chore(release): 1.1.0");
+      await gitTag(cwd, "v1.1.0");
+
+      await pkg1.set("changed", 3).serialize();
+      await gitAdd(cwd, pkg1.manifestLocation);
+      await gitCommit(cwd, "fix: subsequent stable fix");
+      await pkg1.set("version", "1.1.1").serialize();
+      const subsequentStable = await updateChangelog(pkg1, "fixed", {});
+      expect(subsequentStable.newEntry.trimRight()).toMatchInlineSnapshot(`
+        ## [1.1.1](/compare/v1.1.0...v1.1.1) (YYYY-MM-DD)
+
+        ### Bug Fixes
+
+        * subsequent stable fix ([SHA](COMMIT_URL))
+      `);
+    });
+
     it("updates fixed changelogs", async () => {
       const cwd = await initFixture("fixed");
       const rootPkg = {
