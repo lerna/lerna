@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "fs-extra";
+import semver from "semver";
 import log from "../npmlog";
 import { Package } from "../package";
 import { BLANK_LINE, BaseChangelogOptions, CHANGELOG_HEADER, ChangelogType, EOL } from "./constants";
@@ -97,18 +98,21 @@ export async function updateChangelog(
   // For hosted git URLs, this overrides the fallback set above.
   generator.readPackage(pkg.manifestLocation);
 
+  // A stable release includes changes since the previous stable release.
+  const skipUnstable = !semver.prerelease(version ?? pkg.version);
+
   if (type === "root") {
     generator.context({ version, currentTag: `${tagPrefix}${version}` } as any);
-    generator.tags({ prefix: tagPrefix });
+    generator.tags({ prefix: tagPrefix, skipUnstable });
   } else {
     // "fixed" or "independent"
     generator.commits({ path: pkg.location });
 
     if (type === "independent") {
-      generator.tags({ prefix: packagePrefix(pkg.name) });
+      generator.tags({ prefix: packagePrefix(pkg.name), skipUnstable });
     } else {
       // only fixed mode can have a custom tag prefix
-      generator.tags({ prefix: tagPrefix });
+      generator.tags({ prefix: tagPrefix, skipUnstable });
       generator.context({ currentTag: `${tagPrefix}${pkg.version}` } as any);
     }
   }
