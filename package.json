@@ -8,7 +8,7 @@
     "libs/e2e-utils"
   ],
   "volta": {
-    "node": "26.13.1",
+    "node": "26.14.0",
     "npm": "12.2.3",
     "yarn": "1.22.22"
   },
@@ -59,15 +59,15 @@
     "esbuild": "0.28.2",
     "js-yaml": "5.5.0",
     "lerna": "file:packages/lerna",
-    "minimatch": "11.0.8",
+    "minimatch": "11.0.10",
     "nx": "24.0.6",
     "oxfmt": "0.79.0",
     "oxlint": "1.93.0",
-    "pkg-pr-new": "0.0.93",
+    "pkg-pr-new": "0.0.95",
     "signal-exit": "4.1.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "verdaccio": "6.11.2",
+    "verdaccio": "6.11.4",
     "vite": "^8.1.4",
     "vitest": "^5.0.0"
   },
