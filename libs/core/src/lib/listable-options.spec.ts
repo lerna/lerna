@@ -43,4 +43,16 @@ describe("listableOptions", () => {
   it("provides --graph", () => {
     expect(parsed("--graph")).toHaveProperty("graph", true);
   });
+
+  it("provides --include-versions with --graph", () => {
+    expect(parsed("--graph", "--include-versions")).toHaveProperty("includeVersions", true);
+  });
+
+  it("requires --graph for --include-versions", () => {
+    const cli = listableOptions(yargs()).fail((message) => {
+      throw new Error(message);
+    });
+
+    expect(() => cli.parse("--include-versions")).toThrow(/include-versions.*graph/);
+  });
 });

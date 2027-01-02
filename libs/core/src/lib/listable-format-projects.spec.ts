@@ -185,6 +185,45 @@ pkg-3  v3.0.0 pkgs/pkg-3 (PRIVATE)
       `);
     });
 
+    test("la --graph keeps bare names by default", () => {
+      const { text } = formatWithOptions({ _: ["la"], graph: true });
+
+      expect(text).toBe(formatWithOptions({ graph: true, all: true }).text);
+    });
+
+    test("la --graph --include-versions labels local packages and dependencies", () => {
+      const { count, text } = formatWithOptions({ _: ["la"], graph: true, includeVersions: true });
+
+      expect(count).toBe(3);
+      expect(JSON.parse(text)).toEqual({
+        "pkg-1@1.0.0": ["pkg-2"],
+        "pkg-2": ["pkg-3@3.0.0"],
+        "pkg-3@3.0.0": ["pkg-2"],
+      });
+    });
+
+    test("--include-versions keeps the name of a dependency that does not resolve to the local package", () => {
+      const graph = createProjectGraph({
+        projects: projectNodes,
+        dependencies: createDependencies().map((dep) => ({
+          ...dep,
+          targetVersionMatchesDependencyRequirement: dep.target !== "pkg-3",
+        })),
+      });
+      const { text } = listableFormatProjects(projectNodes, graph, {
+        _: ["ls"],
+        graph: true,
+        includeVersions: true,
+        all: true,
+      });
+
+      expect(JSON.parse(text)).toEqual({
+        "pkg-1@1.0.0": ["pkg-2"],
+        "pkg-2": ["pkg-3"],
+        "pkg-3@3.0.0": ["pkg-2"],
+      });
+    });
+
     test("all graph output", () => {
       const { text } = formatWithOptions({ graph: true, all: true });
 

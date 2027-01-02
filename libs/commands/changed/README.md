@@ -28,6 +28,7 @@ package-2
 - [`-p`, `--parseable`](https://github.com/lerna/lerna/tree/main/libs/commands/list#--parseable)
 - [`--toposort`](https://github.com/lerna/lerna/tree/main/libs/commands/list#--toposort)
 - [`--graph`](https://github.com/lerna/lerna/tree/main/libs/commands/list#--graph)
+- [`--include-versions`](https://github.com/lerna/lerna/tree/main/libs/commands/list#--include-versions)
 
 Unlike `lerna ls`, however, `lerna changed` **does not** support [filter options](https://www.npmjs.com/package/@lerna/filter-options), as filtering is not supported by `lerna version` or `lerna publish`.
 
