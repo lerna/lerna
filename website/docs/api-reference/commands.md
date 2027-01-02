@@ -73,16 +73,23 @@ Exclude private packages. They are included by default.
 
 ### `--since [ref]`
 
-Only include packages that have been changed since the specified `ref`. If no ref is passed, it defaults to the most-recent tag.
+By default, `--since` includes packages that have changed since `ref` and all packages that depend on them, directly or indirectly. If you omit `ref`, Lerna uses the most recent tag.
+
+Suppose `app` depends on `ui`, `ui` depends on `utils`, and only `utils` has changed since `main`.
+
+- `lerna ls --since main` lists all three packages.
+- `lerna ls --since main --exclude-dependents` lists only `utils`.
+
+Lerna applies `--scope` and `--ignore` before checking for changes. Use `--include-dependents` to bring back dependents excluded by those filters. For example, `lerna ls --since main --scope utils` lists only `utils`, while adding `--include-dependents` lists all three packages.
 
 ```sh
-# List the contents of packages that have changed since the latest tag
+# List the contents of changed packages and their dependents since the latest tag
 $ lerna exec --since -- ls -la
 
-# Run the tests for all packages that have changed since `main`
+# Test packages that have changed since `main` and their dependents
 $ lerna run test --since main
 
-# List all packages that have changed since `some-branch`
+# List packages that have changed since `some-branch` and their dependents
 $ lerna ls --since some-branch
 ```
 
@@ -90,9 +97,7 @@ _This can be particularly useful when used in CI, if you can obtain the target b
 
 ### `--exclude-dependents`
 
-Exclude all transitive dependents when running a command with `--since`, overriding the default "changed" algorithm.
-
-This flag has no effect without `--since`, and will throw an error in that case.
+Use with `--since` to skip packages included only because they depend on a changed package. A dependent that has its own changes is still included.
 
 ### `--include-dependents`
 
