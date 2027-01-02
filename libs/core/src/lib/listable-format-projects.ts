@@ -32,7 +32,7 @@ export function listableFormatProjects(
   } else if (viewOptions.showParseable) {
     text = formatParseable(resultList, viewOptions);
   } else if (viewOptions.showGraph) {
-    text = formatJSONGraph(resultList, viewOptions);
+    text = formatJSONGraph(resultList, projectGraph, viewOptions);
   } else {
     text = formatColumns(resultList, viewOptions);
   }
@@ -54,6 +54,7 @@ function parseViewOptions(options: ListableOptions) {
     showParseable: options.parseable,
     isTopological: options.toposort,
     showGraph: options.graph,
+    includeVersions: options.includeVersions,
   };
 }
 
@@ -109,10 +110,16 @@ function formatNDJSON(resultList: ReturnType<typeof filterResultList>) {
 
 function formatJSONGraph(
   resultList: ReturnType<typeof filterResultList>,
+  projectGraph: ProjectGraphWithPackages,
   viewOptions: ReturnType<typeof parseViewOptions>
 ) {
   // https://en.wikipedia.org/wiki/Adjacency_list
   const graph: Record<string, string[]> = {};
+  const listedPackages = viewOptions.includeVersions
+    ? new Map(resultList.map((project) => [project.name, getPackage(project)]))
+    : undefined;
+  const label = (pkg: Package) => (pkg.version ? `${pkg.name}@${pkg.version}` : pkg.name);
+
   const getNeighbors = viewOptions.showAll
     ? (pkg: Package) =>
         Object.keys(
@@ -137,7 +144,20 @@ function formatJSONGraph(
 
   for (const project of resultList) {
     const pkg = getPackage(project);
-    graph[pkg.name] = getNeighbors(pkg);
+    if (!listedPackages) {
+      graph[pkg.name] = getNeighbors(pkg);
+      continue;
+    }
+
+    // A dependency may share a name with a workspace package but require a different version.
+    const labels = new Map<string, string>();
+    for (const { target } of projectGraph.localPackageDependencies[project.name] ?? []) {
+      const dependency = listedPackages.get(target);
+      if (dependency) {
+        labels.set(dependency.name, label(dependency));
+      }
+    }
+    graph[label(pkg)] = getNeighbors(pkg).map((name) => labels.get(name) ?? name);
   }
 
   return JSON.stringify(graph, null, 2);

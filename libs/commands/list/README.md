@@ -33,6 +33,7 @@ In any case, you can always pass `--loglevel silent` to create pristine chains o
 - [`-p`, `--parseable`](#--parseable)
 - [`--toposort`](#--toposort)
 - [`--graph`](#--graph)
+- [`--include-versions`](#--include-versions)
 
 `lerna ls` also respects all available [Filter Flags](https://www.npmjs.com/package/@lerna/filter-options).
 
@@ -168,6 +169,28 @@ $ lerna ls --graph --all
   ],
   "pkg-3": [
     "pkg-2"
+  ]
+}
+```
+
+### `--include-versions`
+
+Use with `--graph` to label each versioned package as `name@version`.
+Dependencies use the same label when they resolve to a local package in the result.
+Unversioned packages and dependencies outside the result keep their bare names.
+By default, `--graph` uses bare names even with `--long`, `lerna ll` or `lerna la`.
+
+```sh
+$ lerna la --graph --include-versions
+{
+  "pkg-1@1.0.1": [
+    "pkg-2@1.0.2"
+  ],
+  "pkg-2@1.0.2": [
+    "pkg-3@1.0.3"
+  ],
+  "pkg-3@1.0.3": [
+    "pkg-2@1.0.2"
   ]
 }
 ```

@@ -10,6 +10,7 @@ export interface ListableOptions extends CommandConfigOptions {
   parseable?: boolean;
   toposort?: boolean;
   graph?: boolean;
+  includeVersions?: boolean;
 }
 
 /**
@@ -54,6 +55,12 @@ export function listableOptions(yargs: Argv, group = "Command Options:") {
       group,
       describe: "Show dependency graph as a JSON-formatted adjacency list",
       type: "boolean",
+    },
+    "include-versions": {
+      group,
+      describe: "Include local package versions in --graph output",
+      type: "boolean",
+      implies: "graph",
     },
   });
 }
